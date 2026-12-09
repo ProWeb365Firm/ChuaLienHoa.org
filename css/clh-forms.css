@@ -1,0 +1,11 @@
+/* Contact forms (Vietnamese). */
+.clh-turnstile{min-height:65px;margin:4px 0 18px}
+.clh-form input[aria-invalid="true"],.clh-form textarea[aria-invalid="true"]{outline:2px solid #dc3232;outline-offset:1px;border-color:#dc3232 !important}
+.clh-form button[type=submit][disabled]{opacity:.7;cursor:progress}
+.clh-response{margin:16px 0 0;padding:10px 16px;border:2px solid #333;background:#fff;color:#222;font-size:.95rem;line-height:1.5}
+.clh-response[hidden]{display:none}
+.clh-response.clh-ok{border-color:#46b450}
+.clh-response.clh-err{border-color:#dc3232}
+.clh-banner{position:fixed;left:0;right:0;top:0;z-index:100000;padding:14px 48px 14px 20px;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.clh-banner.clh-ok{background:#2e7d32}.clh-banner.clh-err{background:#c62828}
+.clh-banner button{position:absolute;right:12px;top:8px;background:none;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer}
