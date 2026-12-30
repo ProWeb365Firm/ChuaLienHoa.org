@@ -2,7 +2,7 @@ name: Deploy to Cloudflare
 
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   workflow_dispatch:
 
 jobs:
@@ -10,10 +10,54 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Deploy static site to Cloudflare Workers
+
+      # Live: main -> chualienhoa-org (chualienhoa.org). workers.dev and preview URLs stay off.
+      - name: Deploy live site (main) to Cloudflare Workers
+        if: github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: aeea55aed8b9995adf8f9e607543d21e
           wranglerVersion: "4.154.0"
-          command: deploy --name chualienhoa-org --assets . --compatibility-date 2026-10-23
+          command: deploy --config wrangler.jsonc
+
+      # Staging: noindex, nofollow header generated at deploy time only (never committed).
+      - name: Add noindex headers for staging preview
+        if: github.ref == 'refs/heads/staging'
+        run: |
+          rm -f wrangler.jsonc wrangler.json wrangler.toml
+          printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > _headers
+          cat _headers
+
+      # Staging only: force one noindex, nofollow robots meta per page (CI workspace only, never committed).
+      - name: Set noindex robots meta on staging pages
+        if: github.ref == 'refs/heads/staging'
+        shell: python3 {0}
+        run: |
+          import pathlib, re
+          meta_re = re.compile(r'[ \t]*<meta\b(?=[^>]*\bname\s*=\s*["\']?(?:robots|googlebot|bingbot)\b)[^>]*>[ \t]*\r?\n?', re.I)
+          charset_re = re.compile(r'<meta\b[^>]*\bcharset\b[^>]*>', re.I)
+          head_re = re.compile(r'<head\b[^>]*>', re.I)
+          tag = '<meta name="robots" content="noindex, nofollow">'
+          files = [f for f in pathlib.Path('.').rglob('*.html') if '.git' not in f.parts]
+          for f in files:
+              html = f.read_text(encoding='utf-8', errors='surrogateescape')
+              html, removed = meta_re.subn('', html)
+              m = charset_re.search(html) or head_re.search(html)
+              if m:
+                  html = html[:m.end()] + '\n' + tag + html[m.end():]
+              else:
+                  html = tag + '\n' + html
+              f.write_text(html, encoding='utf-8', errors='surrogateescape')
+              assert html.count('name="robots"') == 1, f
+          print(f'Set noindex, nofollow robots meta on {len(files)} HTML files')
+
+      # Staging: staging -> chualienhoa-org-staging (workers.dev only, no routes or custom domains).
+      - name: Deploy staging preview to Cloudflare Workers
+        if: github.ref == 'refs/heads/staging'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: aeea55aed8b9995adf8f9e607543d21e
+          wranglerVersion: "4.154.0"
+          command: deploy --config wrangler.staging.jsonc

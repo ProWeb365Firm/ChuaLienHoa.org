@@ -1,0 +1,24 @@
+{
+  "name": "chualienhoa-org-staging",
+  "account_id": "aeea55aed8b9995adf8f9e607543d21e",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-10-23",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/contact"
+    ]
+  },
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
+  "vars": {
+    "LEAD_TO": "info@chualienhoa.org"
+  },
+  "keep_vars": true
+}
