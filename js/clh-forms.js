@@ -1,5 +1,4 @@
-/* Contact form (Vietnamese): validation, honeypot clearing, "Sending…" state and the ?sent=1/0 result message.
-   The forms (form.clh-form) post to https://forms.chualienhoa.org/send.php (handler on node2). */
+/* Contact form (Vietnamese): validation, honeypot clearing, "Sending…" state and the ?sent=1/0 result message. */
 (function () {
   var T = {
     ok: 'Cảm ơn quý vị đã liên hệ. Tin nhắn của quý vị đã được gửi.',
